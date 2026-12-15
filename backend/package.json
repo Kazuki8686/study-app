@@ -4,14 +4,16 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx -r dotenv/config ./src/main.ts",
-    "hash": "tsx ./src/hash_password.ts"
+    "dev": "tsx -r dotenv/config ./src/endpoint/main.ts",
+    "hash": "tsx ./src/endpoint/hash_password.ts",
+    "postinstall": "prisma skills sync || exit 0"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "express": "^5.3.0",
@@ -24,6 +26,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
     "dotenv": "^18.0.10",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   }

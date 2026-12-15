@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Subject {
+  id         Int         @id @default(autoincrement())
+  subject    String      @db.VarChar(50)
+  color      String      @default("#00FF7F") @db.VarChar(20)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  studyPlans StudyPlan[]
+
+  @@map("subjects")
+}
+
+model StudyPlan {
+  id          Int      @id @default(autoincrement())
+  startAt     String   @map("start_at") @db.VarChar(16)
+  endAt       String   @map("end_at") @db.VarChar(16)
+  subjectId   Int?     @map("subject_id")
+  memo        String   @default("") @db.Text
+  isCompleted Boolean  @default(false) @map("is_completed")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  subject     Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([startAt], name: "idx_study_plans_start_at")
+  @@map("study_plans")
+}

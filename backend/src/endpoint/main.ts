@@ -1,7 +1,7 @@
 import express from "express";
-import { PASSWORD, PORT } from "./env.js";
+import { PASSWORD, PORT } from "../utils/env.js";
 import bcrypt from "bcrypt";
-import { GenerateToken } from "./jwt.js";
+import { GenerateToken } from "../utils/jwt.js";
 import cors from "cors";
 
 const app = express();
