@@ -17,4 +17,17 @@ services:
     ports:
       - 8000:8000
     tty: true
+  db:
+
+    image: postgres:17-alpine
+
+    container_name: study-app-db-dev
+
+    ports:
+      - 5432:5432
+    volumes:
+      - ./db-store:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
 
