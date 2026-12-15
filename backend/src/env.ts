@@ -1,0 +1,9 @@
+function findEnv(name: string): string {
+  if (process.env[name]) {
+    return process.env[name];
+  } else {
+    throw new Error(`Env: ${name} is undefined`);
+  }
+}
+export const PORT = findEnv("PORT");
+export const PASSWORD = findEnv("PASSWORD");
