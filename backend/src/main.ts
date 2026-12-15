@@ -1,6 +1,7 @@
 import express from "express";
-import { PASSWORD, PORT } from "./env.js";
+import { PASSWORD, PORT } from "./env";
 import bcrypt from "bcrypt";
+import { GenerateToken } from "./jwt";
 
 const app = express();
 
@@ -14,9 +15,10 @@ app.post("/login", async (req, res) => {
   const { password } = req.body as { password: string };
   const isMatch = await bcrypt.compare(password, PASSWORD);
   if (isMatch) {
-    res.status(200).send("OK");
+    const token = GenerateToken();
+    res.status(200).json({ token });
   }
-  res.status(401).send("Unauthorized")
+  res.status(401).send("Unauthorized");
 });
 
 app.listen(PORT, () => console.log(`Study App Is Running At :${PORT}`));

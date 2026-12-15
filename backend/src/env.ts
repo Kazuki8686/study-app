@@ -7,3 +7,4 @@ function findEnv(name: string): string {
 }
 export const PORT = findEnv("PORT");
 export const PASSWORD = findEnv("PASSWORD");
+export const JWT_KEY = findEnv("JWT_KEY");
