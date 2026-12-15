@@ -1,11 +1,13 @@
 import express from "express";
-import { PASSWORD, PORT } from "./env";
+import { PASSWORD, PORT } from "./env.js";
 import bcrypt from "bcrypt";
-import { GenerateToken } from "./jwt";
+import { GenerateToken } from "./jwt.js";
+import cors from "cors";
 
 const app = express();
 
 app.use(express.json());
+app.use(cors())
 
 app.get("/health", (_req, res) => {
   return res.send("Study App Is Running");
@@ -16,9 +18,9 @@ app.post("/login", async (req, res) => {
   const isMatch = await bcrypt.compare(password, PASSWORD);
   if (isMatch) {
     const token = GenerateToken();
-    res.status(200).json({ token });
+    return res.status(200).json({ token });
   }
-  res.status(401).send("Unauthorized");
+  return res.status(401).send("Unauthorized");
 });
 
 app.listen(PORT, () => console.log(`Study App Is Running At :${PORT}`));

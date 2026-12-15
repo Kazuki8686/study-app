@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt"
-import { BCRYPT_HASH_SALT } from "./constants"
+import { BCRYPT_HASH_SALT } from "./constants.js"
 import readline from "readline";
 
 const rl = readline.createInterface({

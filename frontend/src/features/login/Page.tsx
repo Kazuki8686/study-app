@@ -1,12 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, type ChangeEvent } from 'react';
 import { Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import AppLogo from '@/shared/components/AppLogo.tsx';
+import { LoginApi } from '@/shared/api/api';
+import Cookies from 'js-cookie';
 
 const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const onSubmit = async (e: ChangeEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const token = await LoginApi(password);
+      Cookies.set("token", token, {
+        expires: 7,
+        secure: true,
+        sameSite: "strict",
+      });
+    } catch (err) {
+      console.error(err);
+      setError("認証に失敗しました");
+    }
+    setIsLoading(false);
+  };
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between items-center px-4 py-8 text-slate-900">
@@ -37,7 +56,7 @@ const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          <form className="space-y-5" noValidate>
+          <form className="space-y-5" noValidate onSubmit={onSubmit}>
             <div>
               <label
                 htmlFor="password"

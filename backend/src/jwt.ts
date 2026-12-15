@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { JWT_KEY } from "./env"
+import { JWT_KEY } from "./env.js"
 
 export function GenerateToken(): string {
   const token = jwt.sign("", JWT_KEY);

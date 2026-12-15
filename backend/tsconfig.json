@@ -6,8 +6,8 @@
     // "outDir": "./dist",
     // Environment Settings
     // See also https://aka.ms/tsconfig/module
-    "module": "ESNext",
-    "target": "ESNext",
+    "module": "nodenext",
+    "target": "esnext",
     "types": [
       "node"
     ],
