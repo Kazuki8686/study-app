@@ -3,7 +3,7 @@ import { JST_OFFSET_MS, MINUTE_MS } from "../constants/constants.js"
 
 export const DATETIME_FORMAT_REGEX = /^(\d{4})\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/([01]\d|2[0-3]):([0-5]\d)$/;
 
-export const parseDateTime = (value: string): ParsedDateTime | null => {
+export const parseDateTimeStr = (value: string): ParsedDateTime | null => {
   if (typeof value !== "string") return null;
   const match = DATETIME_FORMAT_REGEX.exec(value);
   if (!match) return null;
@@ -30,12 +30,12 @@ export const parseDateTime = (value: string): ParsedDateTime | null => {
 };
 
 export const isValidDateTime = (value: string): boolean => {
-  return parseDateTime(value) !== null;
+  return parseDateTimeStr(value) !== null;
 };
 
 export const compareDateTime = (a: string, b: string): number => {
-  const pa = parseDateTime(a);
-  const pb = parseDateTime(b);
+  const pa = parseDateTimeStr(a);
+  const pb = parseDateTimeStr(b);
   if (!pa || !pb) {
     throw new Error(`Invalid YYYY/MM/DD/HH:MM string: "${a}" or "${b}"`);
   }
@@ -44,8 +44,8 @@ export const compareDateTime = (a: string, b: string): number => {
 };
 
 export const diffMinutes = (startAt: string, endAt: string): number => {
-  const start = parseDateTime(startAt);
-  const end = parseDateTime(endAt);
+  const start = parseDateTimeStr(startAt);
+  const end = parseDateTimeStr(endAt);
   if (!start || !end) {
     throw new Error(`Invalid YYYY/MM/DD/HH:MM range: "${startAt}" - "${endAt}"`);
   }
@@ -73,7 +73,7 @@ export const diffMinutes = (startAt: string, endAt: string): number => {
 };
 
 export const addMinutes = (value: string, deltaMinutes: number): string => {
-  const parsed = parseDateTime(value);
+  const parsed = parseDateTimeStr(value);
   if (!parsed) {
     throw new Error(`Invalid YYYY/MM/DD/HH:MM string: "${value}"`);
   }
