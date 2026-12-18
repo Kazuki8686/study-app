@@ -1,5 +1,5 @@
 import { type Request, type Response } from "express";
-import { prisma, toStudyPlan } from "../lib/prisma.js";
+import { prisma, toStudyPlan } from "../../shared/lib/prisma.js";
 
 export async function getPlanHandler(_req: Request, res: Response) {
   try {

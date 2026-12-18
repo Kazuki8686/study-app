@@ -1,6 +1,6 @@
 import { type Request, type Response } from "express";
-import { prisma, toStudyPlan } from "../lib/prisma.js";
-import { isValidDateTime } from "../utils/datetime.js";
+import { prisma, toStudyPlan } from "../../shared/lib/prisma.js";
+import { isValidDateTime } from "../../shared/utils/datetime.js";
 
 interface CreatePlanRequest {
   startAt: string;

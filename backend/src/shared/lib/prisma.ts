@@ -1,9 +1,9 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client.js";
+import { PrismaClient } from "../../generated/prisma/client.js";
 import {
   type Subject as PrismaSubject,
   type StudyPlan as PrismaStudyPlan
-} from "../generated/prisma/client.js";
+} from "../../generated/prisma/client.js";
 import { DATABASE_URL } from "../utils/env.js";
 import type { StudyPlan, Subject } from "../types/types.js";
 import { nowJstString } from "../utils/datetime.js";

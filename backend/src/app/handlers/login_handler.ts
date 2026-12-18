@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express";
-import { PASSWORD } from "../utils/env.js";
+import { PASSWORD } from "../../shared/utils/env.js";
 import bcrypt from "bcrypt";
-import { GenerateToken } from "../lib/jwt.js";
+import { GenerateToken } from "../../shared/lib/jwt.js";
 
 export async function loginHandler(req: Request, res: Response) {
   const { password } = req.body as { password: string };

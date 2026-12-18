@@ -1,5 +1,5 @@
 import { type Request, type Response } from "express";
-import { prisma, toSubject } from "../lib/prisma.js";
+import { prisma, toSubject } from "../../shared/lib/prisma.js";
 
 interface CreateSubjectRequest {
   subject: string;
