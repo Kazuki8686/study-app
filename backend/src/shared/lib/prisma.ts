@@ -15,7 +15,7 @@ const prisma = new PrismaClient({ adapter });
 
 export { prisma };
 
-export const toSubject = (s: PrismaSubject): Subject => ({ id: s.id, subject: s.subject, color: s.color, createdAt: nowJstString(s.createdAt) });
+export const toSubject = (s: PrismaSubject): Subject => ({ id: s.id, name: s.subject, color: s.color, createdAt: nowJstString(s.createdAt) });
 export const toStudyPlan = (p: PrismaStudyPlan): StudyPlan => ({
   id: p.id,
   startAt: p.startAt,

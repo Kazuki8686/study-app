@@ -10,5 +10,5 @@ export async function loginHandler(req: Request, res: Response) {
     const token = GenerateToken();
     return res.status(200).json({ token });
   }
-  return res.status(401).send("Unauthorized");
+  return res.status(401).json({ message: "Unauthorized" });
 }

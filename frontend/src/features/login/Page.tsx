@@ -3,12 +3,15 @@ import { Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import AppLogo from '@/shared/components/AppLogo.tsx';
 import { LoginApi } from '@/shared/api/api';
 import Cookies from 'js-cookie';
+import { useNavigate } from 'react-router';
 
 const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  const navigate = useNavigate();
 
   const onSubmit = async (e: ChangeEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -20,6 +23,7 @@ const LoginPage: React.FC = () => {
         secure: true,
         sameSite: "strict",
       });
+      navigate("/");
     } catch (err) {
       console.error(err);
       setError("認証に失敗しました");

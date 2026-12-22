@@ -11,7 +11,6 @@ export async function VerifyToken(token: string) {
     jwt.verify(token, JWT_KEY);
     return true;
   } catch (err) {
-    console.log(err);
     return false;
   }
 }

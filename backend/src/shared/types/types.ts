@@ -8,7 +8,7 @@ export interface ParsedDateTime {
 
 export interface Subject {
   id: number;
-  subject: string;
+  name: string;
   color: string;
   createdAt: string;
 }

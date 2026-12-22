@@ -1,16 +1,42 @@
-import { BASE_URL } from "../constants/constants";
+import type { CreateSubjectInput, Subject } from "../types/types";
+
+const BASE_URL = "http://localhost:8000";
+type Methods = "GET" | "POST" | "PUT" | "DELETE";
+interface ErrorRes {
+  message: string;
+}
+
+async function apiHandler<I>(method: Methods, url: string, opts?: { token?: string; headers?: any, body?: any }): Promise<I> {
+  const res = await fetch(`${BASE_URL}${url}`, {
+    method,
+    headers: {
+      ...opts?.headers,
+      "Content-Type": opts?.body ? "application/json" : "",
+      authorization: opts?.token ? `Bearer ${opts.token}` : "",
+    },
+    body: JSON.stringify(opts?.body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error((data as ErrorRes).message);
+  return data as I;
+};
 
 export async function LoginApi(password: string): Promise<string> {
-  const res = await fetch(`${BASE_URL}/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ password }),
-  });
-  if (!res.ok) {
-    throw new Error("failed to authorize");
-  }
-  const data: { token: string } = await res.json();
+  const data = await apiHandler<{ token: string }>("POST", "/auth/login", { body: { password } });
   return data.token;
+}
+
+export async function VerifyToken(token: string): Promise<boolean> {
+  const data = await apiHandler<{ authorized: boolean }>("GET", "/auth/verify", { token });
+  return data.authorized;
+}
+
+export async function GetSubjects(token: string): Promise<Subject[]> {
+  const data = await apiHandler<Subject[]>("GET", "/subject", { token });
+  return data;
+}
+
+export async function CreateSubject(token: string, subject: CreateSubjectInput): Promise<Subject> {
+  const data = await apiHandler<Subject>("POST", "/subject", { token, body: subject });
+  return data;
 }

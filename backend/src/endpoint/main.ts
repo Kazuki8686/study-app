@@ -8,6 +8,7 @@ import { createPlanHnalder } from "../app/handlers/create_plan_handler.js";
 import { GetSubjectsHandler } from "../app/handlers/get_subjects_handler.js";
 import { CreateSubjectHandler } from "../app/handlers/create_subject_plan.js";
 import { AuthMiddleware } from "../app/middleware/auth_middleware.js";
+import { AuthorizationHandler } from "../app/handlers/authorization_handler.js";
 
 const app = express();
 
@@ -16,19 +17,21 @@ app.use(cors());
 
 app.get("/health", healthHandler);
 
-app.post("/login", loginHandler);
+const authRouter = express.Router();
+authRouter.post("/login", loginHandler);
+authRouter.get("/verify", AuthorizationHandler);
 
 const planRouter = express.Router();
 planRouter.get("/", getPlanHandler);
 planRouter.post("/", createPlanHnalder);
 
 const subjectRouter = express.Router();
-subjectRouter.use(AuthMiddleware);
 subjectRouter.get("/", GetSubjectsHandler);
 subjectRouter.post("/", CreateSubjectHandler);
 
+app.use("/auth", authRouter);
 app.use("/plan", AuthMiddleware, planRouter);
-app.use("/subject", AuthMiddleware, planRouter);
+app.use("/subject", AuthMiddleware, subjectRouter);
 
 app.listen(PORT, () => console.log(`Study App Is Running At :${PORT}`));
 

@@ -37,7 +37,7 @@ const navItems: NavItemsType[] = [
   },
   {
     label: "設定",
-    path: "/",
+    path: "/settings",
     icon: Settings,
   }
 ];

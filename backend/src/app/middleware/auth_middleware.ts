@@ -6,14 +6,14 @@ export async function AuthMiddleware(req: Request, res: Response, next: NextFunc
   req.headers["status"] = AUTH_STATUS_UNAUTHORIZED;
 
   const authHeader = req.header("authorization");
-  if (!authHeader) return res.status(401).json({ message: "認証に失敗しました" });
+  if (!authHeader) return res.status(401).json({ message: "Unauthorized" });
 
   const token = authHeader.substring(7);
 
-  if (token === "") return res.status(401).json({ message: "認証に失敗しました" });
+  if (token === "") return res.status(401).json({ message: "Unauthorized" });
 
   const isMatch = await VerifyToken(token);
-  if (!isMatch) return res.status(401).json({ message: "認証に失敗しました" });
+  if (!isMatch) return res.status(401).json({ message: "Unauthorized" });
 
   req.headers["status"] = AUTH_STATUS_AUTHORIZED;
 
