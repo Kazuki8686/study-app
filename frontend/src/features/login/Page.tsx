@@ -1,33 +1,24 @@
 import React, { useState, type ChangeEvent } from 'react';
 import { Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import AppLogo from '@/shared/components/AppLogo.tsx';
-import { LoginApi } from '@/shared/api/api';
-import Cookies from 'js-cookie';
 import { useNavigate } from 'react-router';
+import { useError } from '@/shared/contexts/error';
+import { useAuth } from '@/shared/contexts/auth';
 
 const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const { setError } = useError();
+  const { login } = useAuth();
 
   const navigate = useNavigate();
 
   const onSubmit = async (e: ChangeEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    try {
-      const token = await LoginApi(password);
-      Cookies.set("token", token, {
-        expires: 7,
-        secure: true,
-        sameSite: "strict",
-      });
-      navigate("/");
-    } catch (err) {
-      console.error(err);
-      setError("認証に失敗しました");
-    }
+    await login(password, (msg) => setError(msg));
+    navigate("/");
     setIsLoading(false);
   };
 
@@ -96,17 +87,6 @@ const LoginPage: React.FC = () => {
                   )}
                 </button>
               </div>
-
-              {/* 補助テキストまたはエラー表示 */}
-              {error ? (
-                <p role="alert" className="text-[11px] text-red-500 mt-1.5 font-medium">
-                  {error}
-                </p>
-              ) : (
-                <p className="text-[11px] text-slate-400 mt-1.5">
-                  パスワードを入力して開始してください
-                </p>
-              )}
             </div>
 
             <button

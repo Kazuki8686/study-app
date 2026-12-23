@@ -1,47 +1,27 @@
-import { Outlet } from "react-router"
+import { Link, Outlet } from "react-router"
 import Header from "./Header";
-import { useEffect, useState } from "react";
-import Cookies from "js-cookie";
-import { VerifyToken } from "../api/api";
+import { useAuth } from "../contexts/auth";
+import { useError } from "../contexts/error";
+import { useEffect } from "react";
 
 const MainLayout = () => {
-  const [authorized, setAuthorized] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(false);
+  const { tokenState, verify, isAuthorized } = useAuth();
+  const { setError } = useError();
 
   useEffect(() => {
-    const token = Cookies.get("token");
-    if (token === "" || !token) {
-      setAuthorized(false);
-      return;
-    }
-
-    const verify = async (token: string) => {
-      setLoading(true);
-      try {
-        const isAuthorized = await VerifyToken(token);
-        setAuthorized(isAuthorized);
-      } catch (err) {
-        setAuthorized(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    verify(token);
-  }, []);
+    verify((msg) => setError(msg));
+  }, [tokenState]);
 
   return (
     <>
-      <Header />
-      <main>
-        {
-          loading ? <p className="flex justify-center mt-5">Now Loading</p> : <>
-            {
-              authorized ? <Outlet /> : <p className="flex justify-center mt-5">認証に失敗しました</p>
-            }
-          </>
-        }
-      </main>
+      {
+        isAuthorized !== false ? <>
+          <Header />
+          <main>
+            <Outlet />
+          </main>
+        </> : <Link to="/login" className="my-5 flex justify-center text-blue-400">ログインページへ</Link>
+      }
     </>
   );
 };
