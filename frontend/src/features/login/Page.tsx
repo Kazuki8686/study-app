@@ -17,8 +17,8 @@ const LoginPage: React.FC = () => {
   const onSubmit = async (e: ChangeEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    await login(password, (msg) => setError(msg));
-    navigate("/");
+    const isAuthorized = await login(password, (msg) => setError(msg));
+    if (isAuthorized) navigate("/");
     setIsLoading(false);
   };
 

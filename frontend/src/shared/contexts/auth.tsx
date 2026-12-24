@@ -12,7 +12,7 @@ interface TokenStatus {
 interface AuthContextValue {
   tokenState: TokenStatus;
   isAuthorized: boolean | null;
-  login: (password: string, handler: ErrorHandler) => Promise<void>;
+  login: (password: string, handler: ErrorHandler) => Promise<boolean>;
   logout: () => void;
   verify: (handler: ErrorHandler) => Promise<void>;
 }
@@ -43,7 +43,7 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
     setAuthorized(null);
   }, []);
 
-  const login = useCallback(async (password: string, handler: ErrorHandler) => {
+  const login = useCallback(async (password: string, handler: ErrorHandler): Promise<boolean> => {
     try {
       const t = await LoginApi(password);
       Cookies.set("token", t, {
@@ -53,10 +53,12 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
       });
       setTokenState({ token: t, status: "exsist" });
       setAuthorized(true);
+      return true;
     } catch (err) {
       setTokenState({ token: "", status: "unexist" });
       setAuthorized(false);
       handler("ログインに失敗しました");
+      return false;
     }
   }, []);
 
