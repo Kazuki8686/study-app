@@ -40,3 +40,7 @@ export async function CreateSubject(token: string, subject: CreateSubjectInput):
   const data = await apiHandler<Subject>("POST", "/subject", { token, body: subject });
   return data;
 }
+
+export async function DeleteSubject(token: string, id: number): Promise<void> {
+  await apiHandler<{ message: string }>("DELETE", `/subject/${id}`, { token });
+}

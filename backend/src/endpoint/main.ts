@@ -9,6 +9,7 @@ import { GetSubjectsHandler } from "../app/handlers/get_subjects_handler.js";
 import { CreateSubjectHandler } from "../app/handlers/create_subject_plan.js";
 import { AuthMiddleware } from "../app/middleware/auth_middleware.js";
 import { AuthorizationHandler } from "../app/handlers/authorization_handler.js";
+import { DeleteSubjectHandler } from "../app/handlers/delete_subject_handler.js";
 
 const app = express();
 
@@ -28,6 +29,7 @@ planRouter.post("/", createPlanHnalder);
 const subjectRouter = express.Router();
 subjectRouter.get("/", GetSubjectsHandler);
 subjectRouter.post("/", CreateSubjectHandler);
+subjectRouter.delete("/:id", DeleteSubjectHandler);
 
 app.use("/auth", authRouter);
 app.use("/plan", AuthMiddleware, planRouter);
