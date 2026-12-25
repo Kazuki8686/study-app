@@ -1,5 +1,5 @@
 import { type Request, type Response } from "express";
-import { prisma, toStudyPlan } from "../../shared/lib/prisma.js";
+import { prisma, toStudyPlan, toSubject } from "../../shared/lib/prisma.js";
 import { isValidDateTime } from "../../shared/utils/datetime.js";
 
 interface CreatePlanRequest {
@@ -26,7 +26,7 @@ export async function createPlanHnalder(req: Request, res: Response) {
       },
       include: { subject: true },
     });
-    return res.status(201).json({ ...toStudyPlan(data), subject: data.subject });
+    return res.status(201).json({ ...toStudyPlan(data), subject: data.subject ? toSubject(data.subject) : null });
   } catch (err) {
     return res.status(500).json({ message: (err as Error).message });
   }

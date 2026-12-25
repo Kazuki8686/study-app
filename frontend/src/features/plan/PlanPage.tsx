@@ -8,7 +8,7 @@ import {
 import { type CreatePlanInput, type Plan, type Subject, type WeekDay } from '@/shared/types/types';
 import { GetWeekDays } from '@/shared/utils/datetime';
 import { useAuth } from '@/shared/contexts/auth';
-import { CreatePlan, DeletePlan, GetPlans, GetSubjects } from '@/shared/api/api';
+import { CompletePlan, CreatePlan, DeletePlan, GetPlans, GetSubjects } from '@/shared/api/api';
 import { useError } from '@/shared/contexts/error';
 
 interface CustomCreatePlanInput extends CreatePlanInput {
@@ -59,6 +59,15 @@ const PlanPage: React.FC = () => {
     try {
       await DeletePlan(tokenState.token, id);
       setPlans(prev => prev.filter(p => p.id !== id));
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+
+  const onCompletePlan = async (id: number, isCompleted: boolean) => {
+    try {
+      await CompletePlan(tokenState.token, { id, isCompleted: !isCompleted });
+      setPlans(prev => prev.map(p => p.id === id ? { ...p, isCompleted: !isCompleted } : p));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -343,6 +352,7 @@ const PlanPage: React.FC = () => {
                         ? 'bg-[#00FF7F] border-[#00FF7F] text-slate-950'
                         : 'bg-white border-slate-300 text-transparent hover:border-slate-400'
                         }`}
+                      onClick={() => onCompletePlan(plan.id, plan.isCompleted)}
                     >
                       <Check className="w-4 h-4 stroke-[2.75]" />
                     </button>

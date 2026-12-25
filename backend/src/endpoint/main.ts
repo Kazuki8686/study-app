@@ -11,6 +11,7 @@ import { AuthMiddleware } from "../app/middleware/auth_middleware.js";
 import { AuthorizationHandler } from "../app/handlers/authorization_handler.js";
 import { DeleteSubjectHandler } from "../app/handlers/delete_subject_handler.js";
 import { DeletePlanHandler } from "../app/handlers/delete_plan_handler.js";
+import { CompletePlanHandler } from "../app/handlers/complete_plan_handler.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ const planRouter = express.Router();
 planRouter.get("/", getPlanHandler);
 planRouter.post("/", createPlanHnalder);
 planRouter.delete("/:id", DeletePlanHandler);
+planRouter.put("/complete", CompletePlanHandler);
 
 const subjectRouter = express.Router();
 subjectRouter.get("/", GetSubjectsHandler);

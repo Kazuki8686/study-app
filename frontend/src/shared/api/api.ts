@@ -58,3 +58,7 @@ export async function CreatePlan(token: string, plan: CreatePlanInput): Promise<
 export async function DeletePlan(token: string, id: number): Promise<void> {
   await apiHandler("DELETE", `/plan/${id}`, { token });
 }
+
+export async function CompletePlan(token: string, data: { id: number; isCompleted: boolean }): Promise<void> {
+  await apiHandler("PUT", "/plan/complete", { token, body: data });
+}
