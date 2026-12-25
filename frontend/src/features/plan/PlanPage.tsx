@@ -1,78 +1,85 @@
-import React from 'react';
+import React, { useEffect, useState, type ChangeEvent } from 'react';
 import {
   Plus,
   Check,
   Trash2,
   CalendarDays,
 } from 'lucide-react';
+import { type CreatePlanInput, type Plan, type Subject, type WeekDay } from '@/shared/types/types';
+import { GetWeekDays } from '@/shared/utils/datetime';
+import { useAuth } from '@/shared/contexts/auth';
+import { CreatePlan, DeletePlan, GetPlans, GetSubjects } from '@/shared/api/api';
+import { useError } from '@/shared/contexts/error';
 
-const DUMMY_SUBJECTS = [
-  { id: 'math', name: '数学', color: '#00FF7F' },
-  { id: 'english', name: '英語', color: '#38BDF8' },
-  { id: 'physics', name: '物理', color: '#FBBF24' },
-  { id: 'chemistry', name: '化学', color: '#C084FC' },
-];
-
-// 今日（12/15）から1週間先（12/21）までの日付リスト（振り返りなし）
-const UPCOMING_WEEK_DAYS = [
-  { dateKey: '2026-12-15', day: '15', weekday: '火', isToday: true },
-  { dateKey: '2026-12-16', day: '16', weekday: '水', isToday: false },
-  { dateKey: '2026-12-17', day: '17', weekday: '木', isToday: false },
-  { dateKey: '2026-12-18', day: '18', weekday: '金', isToday: false },
-  { dateKey: '2026-12-19', day: '19', weekday: '土', isToday: false },
-  { dateKey: '2026-12-20', day: '20', weekday: '日', isToday: false },
-  { dateKey: '2026-12-21', day: '21', weekday: '月', isToday: false },
-];
-
-const DUMMY_PLANS = [
-  {
-    id: '1',
-    timeRange: '08:30 - 09:30',
-    subject: '英語',
-    color: '#38BDF8',
-    memo: '単語帳 p.20-35',
-    isCompleted: true,
-  },
-  {
-    id: '2',
-    timeRange: '13:00 - 14:30',
-    subject: '数学',
-    color: '#00FF7F',
-    memo: '青チャート 第3章 演習',
-    isCompleted: true,
-  },
-  {
-    id: '3',
-    timeRange: '18:00 - 19:30',
-    subject: '数学',
-    color: '#00FF7F',
-    memo: 'プラチカ 記述問題3題',
-    isCompleted: false,
-  },
-  {
-    id: '4',
-    timeRange: '20:00 - 21:00',
-    subject: '物理',
-    color: '#FBBF24',
-    memo: '力学基礎 演習',
-    isCompleted: false,
-  },
-  {
-    id: '5',
-    timeRange: '21:30 - 22:30',
-    subject: '化学',
-    color: '#C084FC',
-    memo: '有機化学 復習',
-    isCompleted: false,
-  },
-];
-
-// ダミー表示用：選択中の日付キー
-const SELECTED_DATE_KEY = '2026-12-15';
+interface CustomCreatePlanInput extends CreatePlanInput {
+  date: string;
+  subjectId: number;
+}
 
 const PlanPage: React.FC = () => {
-  const remainingCount = DUMMY_PLANS.filter((p) => !p.isCompleted).length;
-  const completedCount = DUMMY_PLANS.filter((p) => p.isCompleted).length;
+  const weekDays = GetWeekDays("UP");
+  const [selectedDate, setSelectedDate] = useState<WeekDay>(weekDays[0]);
+  const [plans, setPlans] = useState<Plan[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [newPlan, setNewPlan] = useState<CustomCreatePlanInput>({
+    date: weekDays[0].dateKey,
+    startAt: "09:30",
+    endAt: "11:30",
+    subjectId: 0,
+    memo: "",
+  });
+  const { tokenState } = useAuth();
+  const { setError } = useError();
+
+  const onChangeForm = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    if (name === "subjectId") {
+      setNewPlan(prev => ({ ...prev, subjectId: Number(value) }));
+      return;
+    }
+    setNewPlan(prev => ({ ...prev, [name]: value }));
+  }
+
+  const onCreatePlan = async (e: ChangeEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      const data = await CreatePlan(tokenState.token, {
+        startAt: `${newPlan.date}/${newPlan.startAt}`,
+        endAt: `${newPlan.date}/${newPlan.endAt}`,
+        subjectId: newPlan.subjectId === 0 ? null : newPlan.subjectId,
+        memo: newPlan.memo,
+      });
+      setPlans(prev => [...prev, data]);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+
+  const onDeletePlan = async (id: number) => {
+    try {
+      await DeletePlan(tokenState.token, id);
+      setPlans(prev => prev.filter(p => p.id !== id));
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  };
+
+  useEffect(() => {
+    if (tokenState.status !== "exsist") return;
+
+    const fetcher = async (token: string) => {
+      try {
+        const [p, s] = await Promise.all([GetPlans(token), GetSubjects(token)]);
+        setPlans(p);
+        setSubjects(s);
+      } catch (err) {
+        setError((err as Error).message);
+      }
+    };
+
+    fetcher(tokenState.token);
+  }, [tokenState]);
+
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 text-slate-900">
@@ -90,9 +97,9 @@ const PlanPage: React.FC = () => {
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">
           <span className="w-2 h-2 rounded-full bg-[#00FF7F]" aria-hidden="true" />
           <span>12月15日 (火) の計画:</span>
-          <span className="font-bold text-slate-950">残り {remainingCount} 件</span>
+          <span className="font-bold text-slate-950">残り {plans.filter((p) => !p.isCompleted).length} 件</span>
           <span className="text-slate-300">/</span>
-          <span className="text-slate-500">完了 {completedCount} 件</span>
+          <span className="text-slate-500">完了 {plans.filter((p) => p.isCompleted).length} 件</span>
         </div>
       </div>
 
@@ -110,25 +117,57 @@ const PlanPage: React.FC = () => {
             </p>
           </div>
 
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
+          <form onSubmit={onCreatePlan} className="space-y-5">
             {/* 時間帯 */}
+            <div>
+              <label
+                htmlFor="plan-day-select"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
+                日付
+              </label>
+              <div className="relative">
+                <span
+                  className="w-2.5 h-2.5 rounded-full bg-[#00FF7F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <select
+                  name="date"
+                  id="plan-day-select"
+                  className="w-full pl-8 pr-8 py-2.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-[#00FF7F] focus:ring-2 focus:ring-[#00FF7F]/30"
+                  value={newPlan.date}
+                  onChange={onChangeForm}
+                >
+                  {weekDays.map((day) => (
+                    <option key={day.dateKey} value={day.dateKey}>
+                      {day.dateKey} ({day.day})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
               <span className="block text-xs font-semibold text-slate-700 mb-1.5">
                 時間帯
               </span>
               <div className="flex items-center gap-2">
                 <input
+                  name="startAt"
                   type="time"
-                  defaultValue="18:00"
                   aria-label="開始時刻"
                   className="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-[#00FF7F] focus:ring-2 focus:ring-[#00FF7F]/30"
+                  value={newPlan.startAt}
+                  onChange={onChangeForm}
                 />
                 <span className="text-sm text-slate-400">〜</span>
                 <input
+                  name="endAt"
                   type="time"
-                  defaultValue="19:30"
                   aria-label="終了時刻"
                   className="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-[#00FF7F] focus:ring-2 focus:ring-[#00FF7F]/30"
+                  value={newPlan.endAt}
+                  onChange={onChangeForm}
                 />
               </div>
             </div>
@@ -147,39 +186,19 @@ const PlanPage: React.FC = () => {
                   aria-hidden="true"
                 />
                 <select
+                  name="subjectId"
                   id="plan-subject-select"
-                  defaultValue="math"
                   className="w-full pl-8 pr-8 py-2.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-[#00FF7F] focus:ring-2 focus:ring-[#00FF7F]/30"
+                  value={newPlan.subjectId}
+                  onChange={onChangeForm}
                 >
-                  {DUMMY_SUBJECTS.map((subj) => (
+                  {subjects.map((subj) => (
                     <option key={subj.id} value={subj.id}>
                       {subj.name}
                     </option>
                   ))}
+                  <option value={0} >未分類</option>
                 </select>
-              </div>
-
-              {/* クイック科目ボタン */}
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {DUMMY_SUBJECTS.map((subj, idx) => (
-                  <button
-                    key={subj.id}
-                    type="button"
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${idx === 0
-                      ? 'bg-[#00FF7F] text-slate-950 border-[#00FF7F]'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
-                      }`}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: idx === 0 ? '#020617' : subj.color,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span>{subj.name}</span>
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -192,11 +211,12 @@ const PlanPage: React.FC = () => {
                 メモ・内容
               </label>
               <input
+                name="memo"
                 id="plan-memo-input"
                 type="text"
-                defaultValue="プラチカ 記述問題3題"
-                placeholder="例: 青チャート p.42"
                 className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#00FF7F] focus:ring-2 focus:ring-[#00FF7F]/30"
+                value={newPlan.memo}
+                onChange={onChangeForm}
               />
             </div>
 
@@ -231,8 +251,8 @@ const PlanPage: React.FC = () => {
             aria-label="日付選択（今日から1週間）"
             className="grid grid-cols-7 gap-1.5 sm:gap-2 mb-6"
           >
-            {UPCOMING_WEEK_DAYS.map((item) => {
-              const isSelected = item.dateKey === SELECTED_DATE_KEY;
+            {weekDays.map((item) => {
+              const isSelected = item.dateKey === selectedDate.dateKey;
               return (
                 <button
                   key={item.dateKey}
@@ -243,15 +263,16 @@ const PlanPage: React.FC = () => {
                     ? 'bg-[#00FF7F] border-[#00FF7F] text-slate-950'
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
                     }`}
+                  onClick={() => setSelectedDate(item)}
                 >
                   <span className="text-sm sm:text-base font-extrabold leading-tight tabular-nums">
-                    {item.day}
+                    {item.dateKey.substring(8)}
                   </span>
                   <span
                     className={`text-[11px] font-semibold mt-0.5 ${isSelected ? 'text-slate-900' : 'text-slate-400'
                       }`}
                   >
-                    ({item.weekday})
+                    ({item.day})
                   </span>
                 </button>
               );
@@ -261,7 +282,7 @@ const PlanPage: React.FC = () => {
           {/* 選択日の計画一覧ヘッダー */}
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-sm font-bold text-slate-900">
-              12月15日 (火) の計画
+              {selectedDate.dateKey}({selectedDate.day})の計画
             </h4>
             <span className="text-xs text-slate-500">
               完了チェック / 捨てる
@@ -270,69 +291,75 @@ const PlanPage: React.FC = () => {
 
           {/* スケジュールカードリスト */}
           <div className="space-y-2.5">
-            {DUMMY_PLANS.map((plan) => (
-              <div
-                key={plan.id}
-                className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border transition-colors ${plan.isCompleted
-                  ? 'bg-slate-50/70 border-slate-200/80'
-                  : 'bg-white border-slate-200 hover:border-slate-300'
-                  }`}
-              >
-                {/* 左側：時間帯・科目バッジ・メモ */}
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 ${plan.isCompleted ? 'text-slate-400' : 'text-slate-800'
-                      }`}
-                  >
-                    {plan.timeRange}
-                  </span>
+            {plans.filter(p => p.startAt.substring(0, 10) === selectedDate.dateKey).map((plan) => {
+              const subjectName = plan.subject?.name ?? '未分類';
+              const subjectColor = plan.subject?.color ?? '#94A3B8';
 
-                  <span className="h-4 w-px bg-slate-200 shrink-0" aria-hidden="true" />
-
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-slate-900 bg-slate-50 border border-slate-200 shrink-0">
+              return (
+                <div
+                  key={plan.id}
+                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border transition-colors ${plan.isCompleted
+                    ? 'bg-slate-50/70 border-slate-200/80'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                >
+                  {/* 左側：時間帯・科目バッジ・メモ */}
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: plan.color }}
-                      aria-hidden="true"
-                    />
-                    <span>{plan.subject}</span>
-                  </span>
+                      className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 ${plan.isCompleted ? 'text-slate-400' : 'text-slate-800'
+                        }`}
+                    >
+                      {plan.startAt.substring(11)} - {plan.endAt.substring(11)}
+                    </span>
 
-                  <span
-                    className={`text-xs sm:text-sm truncate ${plan.isCompleted
-                      ? 'line-through text-slate-400'
-                      : 'text-slate-800 font-medium'
-                      }`}
-                  >
-                    {plan.memo}
-                  </span>
+                    <span className="h-4 w-px bg-slate-200 shrink-0" aria-hidden="true" />
+
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-slate-900 bg-slate-50 border border-slate-200 shrink-0">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: subjectColor }}
+                        aria-hidden="true"
+                      />
+                      <span>{subjectName}</span>
+                    </span>
+
+                    <span
+                      className={`text-xs sm:text-sm truncate ${plan.isCompleted
+                        ? 'line-through text-slate-400'
+                        : 'text-slate-800 font-medium'
+                        }`}
+                    >
+                      {plan.memo}
+                    </span>
+                  </div>
+
+                  {/* 右側：完了チェックボタン ＋ 捨てる（削除）ボタン */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      aria-label={plan.isCompleted ? '未完了に戻す' : '完了にする'}
+                      title={plan.isCompleted ? '完了済み' : '完了にする'}
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-colors cursor-pointer ${plan.isCompleted
+                        ? 'bg-[#00FF7F] border-[#00FF7F] text-slate-950'
+                        : 'bg-white border-slate-300 text-transparent hover:border-slate-400'
+                        }`}
+                    >
+                      <Check className="w-4 h-4 stroke-[2.75]" />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label="計画を捨てる"
+                      title="計画を捨てる"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors cursor-pointer"
+                      onClick={() => onDeletePlan(plan.id)}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-
-                {/* 右側：完了チェックボタン ＋ 捨てる（削除）ボタン */}
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    aria-label={plan.isCompleted ? '未完了に戻す' : '完了にする'}
-                    title={plan.isCompleted ? '完了済み' : '完了にする'}
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-colors cursor-pointer ${plan.isCompleted
-                      ? 'bg-[#00FF7F] border-[#00FF7F] text-slate-950'
-                      : 'bg-white border-slate-300 text-transparent hover:border-slate-400'
-                      }`}
-                  >
-                    <Check className="w-4 h-4 stroke-[2.75]" />
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label="計画を捨てる"
-                    title="計画を捨てる"
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </div>

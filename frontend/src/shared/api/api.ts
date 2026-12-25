@@ -1,4 +1,4 @@
-import type { CreateSubjectInput, Subject } from "../types/types";
+import type { CreatePlanInput, CreateSubjectInput, Plan, Subject } from "../types/types";
 
 const BASE_URL = "http://localhost:8000";
 type Methods = "GET" | "POST" | "PUT" | "DELETE";
@@ -42,5 +42,19 @@ export async function CreateSubject(token: string, subject: CreateSubjectInput):
 }
 
 export async function DeleteSubject(token: string, id: number): Promise<void> {
-  await apiHandler<{ message: string }>("DELETE", `/subject/${id}`, { token });
+  await apiHandler("DELETE", `/subject/${id}`, { token });
+}
+
+export async function GetPlans(token: string): Promise<Plan[]> {
+  const data = await apiHandler<Plan[]>("GET", "/plan", { token });
+  return data;
+}
+
+export async function CreatePlan(token: string, plan: CreatePlanInput): Promise<Plan> {
+  const data = await apiHandler<Plan>("POST", "/plan", { token, body: { ...plan } });
+  return data;
+}
+
+export async function DeletePlan(token: string, id: number): Promise<void> {
+  await apiHandler("DELETE", `/plan/${id}`, { token });
 }
