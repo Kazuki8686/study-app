@@ -9,7 +9,7 @@ export class AuthMiddleware {
     private readonly tokenService: TokenService,
   ) { }
 
-  async authMiddleware(req: Request, res: Response, next: NextFunction) {
+  authMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     req.headers["status"] = this.AUTH_STATUS_UNAUTHORIZED;
 
     const authHeader = req.header("authorization");

@@ -3,27 +3,27 @@ import { authController, authMiddleware, errorHandler, planController, subjectCo
 
 function BuildAuthRouter() {
   const r = Router();
-  r.post("/login", (req, res) => authController.loginHandler(req, res));
-  r.get("/verify", (req, res) => authController.authorizationHandler(req, res));
+  r.post("/login", authController.loginHandler);
+  r.get("/verify", authController.authorizationHandler);
   return r;
 }
 
 function BuildPlanRouter() {
   const r = Router();
-  r.use((req, res, next) => authMiddleware.authMiddleware(req, res, next));
-  r.get("/", (req, res) => planController.getPlansHandler(req, res));
-  r.post("/", (req, res) => planController.createPlanHandler(req, res));
-  r.delete("/:id", (req, res) => planController.deletePlanHandler(req, res));
-  r.put("/complete", (req, res) => planController.completePlanHandler(req, res));
+  r.use(authMiddleware.authMiddleware);
+  r.get("/", planController.getPlansHandler);
+  r.post("/", planController.createPlanHandler);
+  r.delete("/:id", planController.deletePlanHandler);
+  r.put("/complete", planController.completePlanHandler);
   return r;
 }
 
 function BuildSubjectRouter() {
   const r = Router();
-  r.use((req, res, next) => authMiddleware.authMiddleware(req, res, next));
-  r.get("/", (req, res) => subjectController.getSubjectsHandler(req, res));
-  r.post("/", (req, res) => subjectController.createSubjectHandler(req, res));
-  r.delete("/:id", (req, res) => subjectController.deleteSubjectHandler(req, res));
+  r.use(authMiddleware.authMiddleware);
+  r.get("/", subjectController.getSubjectsHandler);
+  r.post("/", subjectController.createSubjectHandler);
+  r.delete("/:id", subjectController.deleteSubjectHandler);
   return r;
 }
 

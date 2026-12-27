@@ -1,7 +1,6 @@
 import { DomainError } from "@/domain/shared/ErrorValue.js";
 import type { NextFunction, Request, Response } from "express";
 
-
 export class ErrorHandler {
   private readonly STATUS_BY_CODE = {
     NOT_FOUND: 404,
@@ -12,7 +11,7 @@ export class ErrorHandler {
 
   constructor() { }
 
-  errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
+  errorHandler = async (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof DomainError) {
       const status = this.STATUS_BY_CODE[err.code];
       return res.status(status).json({ message: err.message });

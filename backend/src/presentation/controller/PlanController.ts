@@ -15,12 +15,12 @@ export class PlanController {
     private readonly deletePlanUsecase: DeletePlanUsecace,
   ) { }
 
-  async getPlansHandler(_req: Request, res: Response) {
+  getPlansHandler = async (_req: Request, res: Response) => {
     const data = await this.getPlansUsecase.exec();
     return res.status(200).json(data.map(d => toPlanDto(d)));
   }
 
-  async createPlanHandler(req: Request, res: Response) {
+  createPlanHandler = async (req: Request, res: Response) => {
     const { startAt, endAt, subjectId, memo } = req.body as { startAt: string; endAt: string; subjectId: number; memo: string };
     const start = new DateTimeValue(startAt);
     const end = new DateTimeValue(endAt);
@@ -28,14 +28,14 @@ export class PlanController {
     return res.status(201).json(toPlanDto(data));
   }
 
-  async completePlanHandler(req: Request, res: Response) {
+  completePlanHandler = async (req: Request, res: Response) => {
     const { id, isCompleted } = req.body as { id: number, isCompleted: boolean };
     if (!Number.isInteger(id) || id <= 0) throw new DomainError("VALIDATION_ERROR", "IDが不正です");
     await this.completePlanUsecase.exec(id, isCompleted);
     return res.status(200).json({ message: "Success" });
   }
 
-  async deletePlanHandler(req: Request, res: Response) {
+  deletePlanHandler = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) throw new DomainError("VALIDATION_ERROR", "IDが不正です");
     await this.deletePlanUsecase.exec(id);

@@ -9,13 +9,13 @@ export class AuthController {
     private readonly authorizationUsecase: AuthorizationUsecase,
   ) { }
 
-  async loginHandler(req: Request, res: Response) {
+  loginHandler = async (req: Request, res: Response) => {
     const { password } = req.body as { password: string };
     const token = await this.loginUsecase.exec(password);
     return res.status(200).json({ token });
   }
 
-  async authorizationHandler(req: Request, res: Response) {
+  authorizationHandler = async (req: Request, res: Response) => {
     const authHeader = req.header("authorization");
     if (!authHeader) throw new DomainError("UNAUTHORIZED", "認証に失敗しました");
 
