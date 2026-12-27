@@ -11,6 +11,7 @@ export class Subject {
     readonly createdAt: DateTimeValue,
   ) {
     Subject.ValidateColor(color);
+    if (createdAt.type !== "DATETIME") throw new DomainError("VALIDATION_ERROR", "日付が不正です");
   }
 
   public static ValidateColor(color: string) {

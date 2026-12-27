@@ -17,6 +17,12 @@ import { SubjectController } from "../controller/SubjectController.js";
 import { PlanController } from "../controller/PlanController.js";
 import { AuthMiddleware } from "../middleware/AuthMiddleware.js";
 import { ErrorHandler } from "../middleware/ErrorHandler.js";
+import { PrismaWeeklyRecordRepository } from "@/infrastracture/prisma/PrismaWeeklyRecordRepository.js";
+import { PrismaYearlyRecordRepository } from "@/infrastracture/prisma/PrismaYearlyRecordRepository.js";
+import { GetWeeklyRecordsUsecase } from "@/application/record/GetWeeklyRecordsUsecase.js";
+import { GetYearlyRecordsUsecase } from "@/application/record/GetYearlyRecordsUsecase.js";
+import { AddRecordUsecase } from "@/application/record/AddRecordUsecase.js";
+import { RecordController } from "../controller/RecordController.js";
 
 
 
@@ -25,6 +31,8 @@ const tokenService = new JwtTokenService(findEnv("JWT_KEY"));
 const passwordService = new BcryptPasswordService();
 const planRepository = new PrismaPlanRepository();
 const subjectRepository = new PrismaSubjectRepository();
+const weeklyRecordRepository = new PrismaWeeklyRecordRepository();
+const yearlyRecordRepository = new PrismaYearlyRecordRepository();
 
 
 
@@ -37,6 +45,9 @@ const getPlansUsecase = new GetPlansUsecase(planRepository);
 const createPlanUsecase = new CreatePlanUsecase(planRepository);
 const completePlanUsecase = new CompletePlanUsecase(planRepository);
 const deletePlanUsecase = new DeletePlanUsecace(planRepository);
+const getWeeklyRecordsUsecase = new GetWeeklyRecordsUsecase(weeklyRecordRepository);
+const getYearlyRecordsUsecase = new GetYearlyRecordsUsecase(yearlyRecordRepository);
+const addRecordUsecase = new AddRecordUsecase(yearlyRecordRepository, weeklyRecordRepository);
 
 
 
@@ -60,6 +71,11 @@ const planController = new PlanController(
   completePlanUsecase,
   deletePlanUsecase,
 );
+const recordController = new RecordController(
+  getWeeklyRecordsUsecase,
+  getYearlyRecordsUsecase,
+  addRecordUsecase,
+);
 
 
 
@@ -69,6 +85,7 @@ export {
   authController,
   subjectController,
   planController,
+  recordController,
 
 
   authMiddleware,

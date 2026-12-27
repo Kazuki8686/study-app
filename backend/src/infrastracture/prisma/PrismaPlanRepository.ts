@@ -5,8 +5,9 @@ import {
   type StudyPlan as PrismaStudyPlan
 } from "@/generated/prisma/client.js";
 import { DateTimeValue } from "@/domain/shared/DateTimeValue.js";
-import { prisma, toSubject } from "./prisma.js";
+import { prisma } from "./prisma.js";
 import { DomainError } from "@/domain/shared/ErrorValue.js";
+import { toSubject } from "./PrismaSubjectRepository.js";
 
 const toStudyPlan = (p: PrismaStudyPlan, s: PrismaSubject | null): Plan => {
   const startAt = new DateTimeValue(p.startAt);
@@ -45,7 +46,6 @@ export class PrismaPlanRepository implements PlanRepository {
           endAt: data.endAt.ToJstString(),
           subjectId: data.subjectId,
           memo: data.memo,
-          isCompleted: data.isCompleted,
         }, include: { subject: true },
       });
       return toStudyPlan(plan, plan.subject);

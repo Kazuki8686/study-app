@@ -1,5 +1,7 @@
 import type { Plan } from "@/domain/plan/Plan.js";
 import type { Subject } from "@/domain/subject/Subject.js";
+import type { WeeklyRecord } from "@/domain/weeklyRecord/WeeklyRecord.js";
+import type { YearlyRecord } from "@/domain/yearlyRecord/YearlyRecord.js";
 
 export const toSubjectDto = (s: Subject) => {
   return {
@@ -21,5 +23,29 @@ export const toPlanDto = (p: Plan) => {
     isCompleted: p.isCompleted,
     createdAt: p.createdAt.ToJstString(),
     updatedAt: p.updatedAt.ToJstString(),
+  }
+}
+
+export const toWeeklyRecordDto = (r: WeeklyRecord) => {
+  return {
+    id: r.id,
+    subjectId: r.subjectId,
+    date: r.date.ToJstString(),
+    minutes: r.minutes,
+    createdAt: r.createdAt.ToJstString(),
+    updatedAt: r.updatedAt.ToJstString(),
+    subject: toSubjectDto(r.subject),
+  }
+}
+
+export const toYearlyRecordDto = (r: YearlyRecord) => {
+  return {
+    id: r.id,
+    subjectId: r.subjectId,
+    month: r.month.ToJstString(),
+    minutes: r.minutes,
+    createdAt: r.createdAt.ToJstString(),
+    updatedAt: r.updatedAt.ToJstString(),
+    subject: toSubjectDto(r.subject),
   }
 }

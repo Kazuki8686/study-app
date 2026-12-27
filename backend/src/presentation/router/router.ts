@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authController, authMiddleware, errorHandler, planController, subjectController } from "../di/container.js";
+import { authController, authMiddleware, errorHandler, planController, recordController, subjectController } from "../di/container.js";
 
 function BuildAuthRouter() {
   const r = Router();
@@ -27,12 +27,22 @@ function BuildSubjectRouter() {
   return r;
 }
 
+function BuildRecordRouter() {
+  const r = Router();
+  r.use(authMiddleware.authMiddleware);
+  r.get("/week", recordController.getWeeklyRecordsHandler);
+  r.get("/year", recordController.getYearlyRecordsHandler);
+  r.post("/", recordController.addRecordHandler);
+  return r;
+}
+
 export function BuildRouter() {
   const r = Router();
 
   r.use("/auth", BuildAuthRouter());
   r.use("/plan", BuildPlanRouter());
   r.use("/subject", BuildSubjectRouter());
+  r.use("/record", BuildRecordRouter());
 
   r.use(errorHandler.errorHandler);
 

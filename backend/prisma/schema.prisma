@@ -18,6 +18,8 @@ model Subject {
   color      String      @default("#00FF7F") @db.VarChar(20)
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   studyPlans StudyPlan[]
+  weeklyRecords WeeklyRecord[]
+  YearlyRecords YearlyRecord[]
 
   @@map("subjects")
 }
@@ -35,4 +37,34 @@ model StudyPlan {
 
   @@index([startAt], name: "idx_study_plans_start_at")
   @@map("study_plans")
+}
+
+model WeeklyRecord {
+  id        Int      @id @default(autoincrement())
+  subjectId Int      @map("subject_id")
+  date      String
+  minutes   Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([subjectId, date])
+  @@index([date])
+  @@map("weekly_records")
+}
+
+model YearlyRecord {
+  id        Int      @id @default(autoincrement())
+  subjectId Int      @map("subject_id")
+  month     String
+  minutes   Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([subjectId, month])
+  @@index([month])
+  @@map("yearly_records")
 }
