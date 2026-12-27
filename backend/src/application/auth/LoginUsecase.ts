@@ -9,7 +9,7 @@ export class LoginUsecase {
   ) { }
 
   async exec(password: string): Promise<string> {
-    this.passwordService.Compare(password, this.hashedPassword);
+    await this.passwordService.Compare(password, this.hashedPassword);
 
     const token = await this.tokenService.Sign();
     return token;

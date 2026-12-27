@@ -6,6 +6,6 @@ export class DeletePlanUsecace {
   ) { }
 
   async exec(id: number): Promise<void> {
-    this.planRepository.delete(id);
+    await this.planRepository.delete(id);
   }
 }
