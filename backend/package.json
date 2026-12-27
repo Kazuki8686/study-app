@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx -r dotenv/config ./src/endpoint/main.ts",
-    "hash": "tsx ./src/endpoint/hash_password.ts",
+    "dev": "tsx -r dotenv/config ./src/main.ts",
+    "hash": "tsx ./src/scripts/hash_password.ts",
     "postinstall": "prisma skills sync || exit 0"
   },
   "keywords": [],

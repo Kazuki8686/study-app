@@ -57,7 +57,7 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       setTokenState({ token: "", status: "unexist" });
       setAuthorized(false);
-      handler("ログインに失敗しました");
+      handler((err as Error).message);
       return false;
     }
   }, []);
@@ -83,7 +83,7 @@ export function AuthContextProvider({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       setAuthorized(false);
-      handler("認証に失敗しました");
+      handler((err as Error).message);
     }
   }, [tokenState, isAuthorized]);
 

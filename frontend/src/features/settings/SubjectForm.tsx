@@ -20,7 +20,7 @@ export default function SubjectForm() {
         const data = await GetSubjects(token);
         setSubjects(data);
       } catch (err) {
-        setError("データの取得に失敗しました");
+        setError((err as Error).message);
       } finally {
         setLoading(false);
       }
