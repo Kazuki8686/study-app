@@ -16,7 +16,14 @@ const createApp = (env: Bindings) => {
 
   const container = createContainer(env);
 
-  app.use(cors());
+  app.use(cors({
+    origin: "https://kazuki8686.github.io",
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowHeaders: ["Authorization", "Content-Type"],
+    exposeHeaders: ["Content-Length"],
+    maxAge: 86400,
+    credentials: false,
+  }));
 
   app.get("/health", (c: Context) => c.text("Study App Api is running"));
 
