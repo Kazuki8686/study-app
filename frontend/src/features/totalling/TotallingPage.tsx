@@ -48,7 +48,6 @@ const TotallingPage = () => {
           GetWeeklyRecords(token),
           GetYearlyRecords(token),
         ]);
-        console.log(y)
         setWeeklyRecords(w);
         setYearlyRecords(y);
 

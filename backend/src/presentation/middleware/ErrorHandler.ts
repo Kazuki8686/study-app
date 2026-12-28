@@ -1,23 +1,19 @@
 import { DomainError } from "@/domain/shared/ErrorValue.js";
-import type { NextFunction, Request, Response } from "express";
+import type { ErrorHandler } from "hono";
 
-export class ErrorHandler {
-  private readonly STATUS_BY_CODE = {
-    NOT_FOUND: 404,
-    VALIDATION_ERROR: 400,
-    UNAUTHORIZED: 401,
-    INTERNAL_ERROR: 500,
+const STATUS_BY_CODE = {
+  NOT_FOUND: 404,
+  VALIDATION_ERROR: 400,
+  UNAUTHORIZED: 401,
+  INTERNAL_ERROR: 500,
+} as const;
+
+export const errorHandler: ErrorHandler = async (err, c) => {
+  if (err instanceof DomainError) {
+    const status = STATUS_BY_CODE[err.code];
+    return c.json({ message: err.message }, status);
   }
 
-  constructor() { }
-
-  errorHandler = async (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    if (err instanceof DomainError) {
-      const status = this.STATUS_BY_CODE[err.code];
-      return res.status(status).json({ message: err.message });
-    }
-
-    console.log("Unhandled Error", err);
-    res.status(500).json({ message: "予期せぬエラーが発生しました" });
-  }
+  console.log("Unhandled Error", err);
+  return c.json({ message: "予期せぬエラーが発生しました" }, 500);
 }

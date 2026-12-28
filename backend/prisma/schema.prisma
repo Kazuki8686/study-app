@@ -1,38 +1,34 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  runtime  = "cloudflare"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 model Subject {
-  id         Int         @id @default(autoincrement())
-  subject    String      @db.VarChar(50)
-  color      String      @default("#00FF7F") @db.VarChar(20)
-  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  studyPlans StudyPlan[]
-  weeklyRecords WeeklyRecord[]
-  YearlyRecords YearlyRecord[]
+  id             Int             @id @default(autoincrement())
+  subject        String
+  color          String          @default("#00FF7F")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  studyPlans     StudyPlan[]
+  weeklyRecords  WeeklyRecord[]
+  YearlyRecords  YearlyRecord[]
 
   @@map("subjects")
 }
 
 model StudyPlan {
   id          Int      @id @default(autoincrement())
-  startAt     String   @map("start_at") @db.VarChar(16)
-  endAt       String   @map("end_at") @db.VarChar(16)
+  startAt     String   @map("start_at")
+  endAt       String   @map("end_at")
   subjectId   Int?     @map("subject_id")
-  memo        String   @default("") @db.Text
+  memo        String   @default("")
   isCompleted Boolean  @default(false) @map("is_completed")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
   subject     Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
 
   @@index([startAt], name: "idx_study_plans_start_at")
@@ -44,8 +40,8 @@ model WeeklyRecord {
   subjectId Int      @map("subject_id")
   date      String
   minutes   Int
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
@@ -59,8 +55,8 @@ model YearlyRecord {
   subjectId Int      @map("subject_id")
   month     String
   minutes   Int
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 

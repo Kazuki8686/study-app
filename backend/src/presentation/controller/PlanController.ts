@@ -2,10 +2,10 @@ import type { CompletePlanUsecase } from "@/application/plan/CompletePlanUsecase
 import type { CreatePlanUsecase } from "@/application/plan/CreatePlanUsecase.js";
 import type { DeletePlanUsecace } from "@/application/plan/DeletePlanUsecase.js";
 import type { GetPlansUsecase } from "@/application/plan/GetPlansUsecase.js";
-import type { Request, Response } from "express";
 import { toPlanDto } from "../dto/dto.js";
 import { DateTimeValue } from "@/domain/shared/DateTimeValue.js";
 import { DomainError } from "@/domain/shared/ErrorValue.js";
+import type { Context } from "hono";
 
 export class PlanController {
   constructor(
@@ -15,30 +15,30 @@ export class PlanController {
     private readonly deletePlanUsecase: DeletePlanUsecace,
   ) { }
 
-  getPlansHandler = async (_req: Request, res: Response) => {
+  getPlansHandler = async (c: Context) => {
     const data = await this.getPlansUsecase.exec();
-    return res.status(200).json(data.map(d => toPlanDto(d)));
+    return c.json(data.map(d => toPlanDto(d)), 200);
   }
 
-  createPlanHandler = async (req: Request, res: Response) => {
-    const { startAt, endAt, subjectId, memo } = req.body as { startAt: string; endAt: string; subjectId: number; memo: string };
+  createPlanHandler = async (c: Context) => {
+    const { startAt, endAt, subjectId, memo } = await c.req.json<{ startAt: string; endAt: string; subjectId: number; memo: string }>();
     const start = new DateTimeValue(startAt);
     const end = new DateTimeValue(endAt);
     const data = await this.createPlanUsecase.exec({ startAt: start, endAt: end, subjectId, memo });
-    return res.status(201).json(toPlanDto(data));
+    return c.json(toPlanDto(data), 201);
   }
 
-  completePlanHandler = async (req: Request, res: Response) => {
-    const { id, isCompleted } = req.body as { id: number, isCompleted: boolean };
+  completePlanHandler = async (c: Context) => {
+    const { id, isCompleted } = await c.req.json<{ id: number, isCompleted: boolean }>();
     if (!Number.isInteger(id) || id <= 0) throw new DomainError("VALIDATION_ERROR", "IDが不正です");
     await this.completePlanUsecase.exec(id, isCompleted);
-    return res.status(200).json({ message: "Success" });
+    return c.json({ message: "Success" }, 201);
   }
 
-  deletePlanHandler = async (req: Request, res: Response) => {
-    const id = Number(req.params.id);
+  deletePlanHandler = async (c: Context) => {
+    const id = Number(c.req.param("id"));
     if (!Number.isInteger(id) || id <= 0) throw new DomainError("VALIDATION_ERROR", "IDが不正です");
     await this.deletePlanUsecase.exec(id);
-    return res.status(200).json({ message: "Success" });
+    return c.json({ message: "Success" }, 200);
   }
 }

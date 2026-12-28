@@ -8,9 +8,15 @@ export interface CreatePlanInput {
   memo: string;
 }
 
+export interface CleanupPlansOptions {
+  cutoffJst?: string;
+  onlyCompleted?: boolean;
+}
+
 export interface PlanRepository {
   findAll(): Promise<Plan[]>;
   create(data: CreatePlanInput): Promise<Plan>;
   update(id: number, isCompleted: boolean): Promise<Plan>;
   delete(id: number): Promise<void>;
+  deleteExpiredBefore(cutoffKey: string, options?: { onlyCompleted?: boolean }): Promise<void>;
 }

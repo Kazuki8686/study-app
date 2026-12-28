@@ -1,16 +1,34 @@
-import express, { type Request, type Response } from "express";
-import cors from "cors";
+import type { D1Database } from "@cloudflare/workers-types";
+import { createContainer } from "./presentation/di/container.js";
+import { errorHandler } from "./presentation/middleware/ErrorHandler.js";
 import { BuildRouter } from "./presentation/router/router.js";
-import { findEnv } from "./presentation/env/env.js";
+import { Context, Hono, type ExecutionContext } from "hono";
+import { cors } from "hono/cors";
 
-const app = express();
+type Bindings = {
+  DB: D1Database;
+  JWT_KEY: string;
+  PASSWORD: string;
+}
 
-app.use(express.json());
-app.use(cors());
+const createApp = (env: Bindings) => {
+  const app = new Hono<{ Bindings: Bindings }>();
 
-app.get("/health", (_req: Request, res: Response) => res.status(200).send(""));
+  const container = createContainer(env);
 
-app.use("", BuildRouter());
+  app.use(cors());
 
-app.listen(findEnv("PORT"), () => console.log(`Study App Is Running At :${findEnv("PORT")}`));
+  app.get("/health", (c: Context) => c.text("Study App Api is running"));
+
+  app.route("/", BuildRouter(container));
+
+  app.onError(errorHandler);
+  return app;
+}
+
+export default {
+  fetch(req: Request, env: Bindings, ctx: ExecutionContext) {
+    return createApp(env).fetch(req, env, ctx);
+  }
+}
 

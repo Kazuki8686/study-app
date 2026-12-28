@@ -1,8 +1,8 @@
 import type { AddRecordUsecase } from "@/application/record/AddRecordUsecase.js";
 import type { GetWeeklyRecordsUsecase } from "@/application/record/GetWeeklyRecordsUsecase.js";
 import type { GetYearlyRecordsUsecase } from "@/application/record/GetYearlyRecordsUsecase.js";
-import type { Handler } from "express";
 import { toWeeklyRecordDto, toYearlyRecordDto } from "../dto/dto.js";
+import type { Context } from "hono";
 
 export class RecordController {
   constructor(
@@ -11,25 +11,25 @@ export class RecordController {
     private readonly addRecordUsecase: AddRecordUsecase,
   ) { }
 
-  getWeeklyRecordsHandler: Handler = async (_req, res) => {
+  getWeeklyRecordsHandler = async (c: Context) => {
     const data = await this.getWeeklyRecordsUsecase.exec();
-    return res.status(200).json(data.map(d => ({
+    return c.json(data.map(d => ({
       date: d.date.ToJstString(),
       records: d.records.map(r => toWeeklyRecordDto(r)),
-    })));
+    })), 200);
   };
 
-  getYearlyRecordsHandler: Handler = async (_req, res) => {
+  getYearlyRecordsHandler = async (c: Context) => {
     const data = await this.getYearlyRecordsUsecase.exec();
-    return res.status(200).json(data.map(d => ({
+    return c.json(data.map(d => ({
       month: d.month.ToJstString(),
       records: d.records.map(r => toYearlyRecordDto(r)),
-    })));
+    })), 200);
   };
 
-  addRecordHandler: Handler = async (req, res) => {
-    const { subjectId, deltaMin } = req.body as { subjectId: number, deltaMin: number };
+  addRecordHandler = async (c: Context) => {
+    const { subjectId, deltaMin } = await c.req.json<{ subjectId: number, deltaMin: number }>();
     await this.addRecordUsecase.exec(subjectId, deltaMin);
-    return res.status(200).json({ message: "Success" });
+    return c.json({ message: "Success" }, 201);
   }
 }

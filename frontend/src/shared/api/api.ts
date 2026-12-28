@@ -1,6 +1,6 @@
 import type { CreatePlanInput, CreateSubjectInput, Plan, Subject, WeeklyRecord, YearlyRecord } from "../types/types";
 
-const BASE_URL = "http://localhost:8000";
+const BASE_URL = "http://localhost:8787";
 type Methods = "GET" | "POST" | "PUT" | "DELETE";
 interface ErrorRes {
   message: string;

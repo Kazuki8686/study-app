@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "study-app",
+  "main": "src/main.ts",
+  "compatibility_date": "2026-12-28",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "study-app-db",
+      "database_id": "359ebcd7-0c23-4cbb-a188-935d2fb0e096",
+      "migrations_dir": "prisma/migrations"
+    }
+  ]
+}

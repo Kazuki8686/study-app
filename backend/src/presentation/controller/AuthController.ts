@@ -1,7 +1,7 @@
 import type { AuthorizationUsecase } from "@/application/auth/AuthorizationUsecase.js";
 import type { LoginUsecase } from "@/application/auth/LoginUsecase.js";
 import { DomainError } from "@/domain/shared/ErrorValue.js";
-import type { Request, Response } from "express";
+import type { Context } from "hono";
 
 export class AuthController {
   constructor(
@@ -9,14 +9,14 @@ export class AuthController {
     private readonly authorizationUsecase: AuthorizationUsecase,
   ) { }
 
-  loginHandler = async (req: Request, res: Response) => {
-    const { password } = req.body as { password: string };
+  loginHandler = async (c: Context) => {
+    const { password } = await c.req.json<{ password: string }>();
     const token = await this.loginUsecase.exec(password);
-    return res.status(200).json({ token });
+    return c.json({ token }, 200);
   }
 
-  authorizationHandler = async (req: Request, res: Response) => {
-    const authHeader = req.header("authorization");
+  authorizationHandler = async (c: Context) => {
+    const authHeader = c.req.header("authorization");
     if (!authHeader) throw new DomainError("UNAUTHORIZED", "認証に失敗しました");
 
     const token = authHeader.substring(7);
@@ -24,6 +24,6 @@ export class AuthController {
     if (token === "") throw new DomainError("UNAUTHORIZED", "認証に失敗しました");
 
     await this.authorizationUsecase.exec(token);
-    return res.status(200).json({ authorized: true });
+    return c.json({ authorized: true }, 200);
   }
 }

@@ -1,9 +1,9 @@
 import type { CreateSubjectUsecase } from "@/application/subject/CreateSubjectUsecase.js";
 import type { DeleteSubjectUsecase } from "@/application/subject/DeleteSubjectUsecase.js";
 import type { GetSubjectsUsecase } from "@/application/subject/GetSubjectsUsecase.js";
-import type { Request, Response } from "express";
 import { toSubjectDto } from "../dto/dto.js";
 import { DomainError } from "@/domain/shared/ErrorValue.js";
+import type { Context } from "hono";
 
 export class SubjectController {
   constructor(
@@ -12,21 +12,21 @@ export class SubjectController {
     private readonly deleteSubjectUsecase: DeleteSubjectUsecase,
   ) { }
 
-  getSubjectsHandler = async (_req: Request, res: Response) => {
+  getSubjectsHandler = async (c: Context) => {
     const subjects = await this.getSubjectsUsecase.exec();
-    return res.status(200).json(subjects.map(s => toSubjectDto(s)));
+    return c.json(subjects.map(s => toSubjectDto(s)), 200);
   }
 
-  createSubjectHandler = async (req: Request, res: Response) => {
-    const { name, color } = req.body as { name: string, color: string };
+  createSubjectHandler = async (c: Context) => {
+    const { name, color } = await c.req.json<{ name: string, color: string }>();
     const subject = await this.createSubjectUsecase.exec(name, color);
-    return res.status(201).json(toSubjectDto(subject));
+    return c.json(toSubjectDto(subject), 201);
   }
 
-  deleteSubjectHandler = async (req: Request, res: Response) => {
-    const id = Number(req.params.id);
+  deleteSubjectHandler = async (c: Context) => {
+    const id = Number(c.req.param("id"));
     if (!Number.isInteger(id) || id <= 0) throw new DomainError("VALIDATION_ERROR", "IDが不正です");
     await this.deleteSubjectUsecase.exec(id);
-    return res.status(200).json({ message: "Success" });
+    return c.json({ message: "Success" }, 200);
   }
 }

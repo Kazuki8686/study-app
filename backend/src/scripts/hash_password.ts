@@ -1,7 +1,7 @@
-import { BcryptPasswordService } from "@/infrastracture/bcrypt/BcryptPasswordService.js";
+import { Pbkdf2PasswordService } from "@/infrastracture/pbkdf2/Pbkdf2PasswordService.js";
 import readline from "readline";
 
-const passwordService = new BcryptPasswordService();
+const passwordService = new Pbkdf2PasswordService();
 
 const rl = readline.createInterface({
   input: process.stdin,

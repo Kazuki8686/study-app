@@ -1,50 +1,48 @@
-import { Router } from "express";
-import { authController, authMiddleware, errorHandler, planController, recordController, subjectController } from "../di/container.js";
+import { Hono } from "hono";
+import type { Container } from "../di/container.js";
 
-function BuildAuthRouter() {
-  const r = Router();
-  r.post("/login", authController.loginHandler);
-  r.get("/verify", authController.authorizationHandler);
+function BuildAuthRouter(c: Container) {
+  const r = new Hono();
+  r.post("/login", c.authController.loginHandler);
+  r.get("/verify", c.authController.authorizationHandler);
   return r;
 }
 
-function BuildPlanRouter() {
-  const r = Router();
-  r.use(authMiddleware.authMiddleware);
-  r.get("/", planController.getPlansHandler);
-  r.post("/", planController.createPlanHandler);
-  r.delete("/:id", planController.deletePlanHandler);
-  r.put("/complete", planController.completePlanHandler);
+function BuildPlanRouter(c: Container) {
+  const r = new Hono();
+  r.use("*", c.authMiddleware.authMiddleware);
+  r.get("/", c.planController.getPlansHandler);
+  r.post("/", c.planController.createPlanHandler);
+  r.delete("/:id", c.planController.deletePlanHandler);
+  r.put("/complete", c.planController.completePlanHandler);
   return r;
 }
 
-function BuildSubjectRouter() {
-  const r = Router();
-  r.use(authMiddleware.authMiddleware);
-  r.get("/", subjectController.getSubjectsHandler);
-  r.post("/", subjectController.createSubjectHandler);
-  r.delete("/:id", subjectController.deleteSubjectHandler);
+function BuildSubjectRouter(c: Container) {
+  const r = new Hono();
+  r.use("*", c.authMiddleware.authMiddleware);
+  r.get("/", c.subjectController.getSubjectsHandler);
+  r.post("/", c.subjectController.createSubjectHandler);
+  r.delete("/:id", c.subjectController.deleteSubjectHandler);
   return r;
 }
 
-function BuildRecordRouter() {
-  const r = Router();
-  r.use(authMiddleware.authMiddleware);
-  r.get("/week", recordController.getWeeklyRecordsHandler);
-  r.get("/year", recordController.getYearlyRecordsHandler);
-  r.post("/", recordController.addRecordHandler);
+function BuildRecordRouter(c: Container) {
+  const r = new Hono();
+  r.use("*", c.authMiddleware.authMiddleware);
+  r.get("/week", c.recordController.getWeeklyRecordsHandler);
+  r.get("/year", c.recordController.getYearlyRecordsHandler);
+  r.post("/", c.recordController.addRecordHandler);
   return r;
 }
 
-export function BuildRouter() {
-  const r = Router();
+export function BuildRouter(c: Container) {
+  const r = new Hono();
 
-  r.use("/auth", BuildAuthRouter());
-  r.use("/plan", BuildPlanRouter());
-  r.use("/subject", BuildSubjectRouter());
-  r.use("/record", BuildRecordRouter());
-
-  r.use(errorHandler.errorHandler);
+  r.route("/auth", BuildAuthRouter(c));
+  r.route("/plan", BuildPlanRouter(c));
+  r.route("/subject", BuildSubjectRouter(c));
+  r.route("/record", BuildRecordRouter(c));
 
   return r;
 }

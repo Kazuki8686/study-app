@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type ChangeEvent } from 'react';
+import React, { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import {
   Plus,
   Check,
@@ -16,32 +16,56 @@ interface CustomCreatePlanInput extends CreatePlanInput {
   subjectId: number;
 }
 
+/**
+ * "YYYY/MM/DD" や "YYYY-MM-DD" から "MM/DD" を取り出す
+ */
+const formatMonthDay = (dateKey: string): string => {
+  const normalized = dateKey.replace(/-/g, '/');
+  const parts = normalized.split('/');
+  if (parts.length >= 3) {
+    return `${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
+  }
+  return dateKey.slice(-5);
+};
+
+const formatJpDateLabel = (dateKey: string, day: string): string => {
+  const normalized = dateKey.replace(/-/g, '/');
+  const parts = normalized.split('/');
+  if (parts.length >= 3) {
+    const month = Number(parts[1]);
+    const date = Number(parts[2]);
+    return `${month}月${date}日 (${day})`;
+  }
+  return `${dateKey} (${day})`;
+};
+
 const PlanPage: React.FC = () => {
-  const weekDays = GetWeekDays("UP");
-  const [selectedDate, setSelectedDate] = useState<WeekDay>(weekDays[0]);
+  const weekDays = useMemo(() => GetWeekDays('UP'), []);
+  const [selectedDate, setSelectedDate] = useState<WeekDay>(() => weekDays[0]);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [newPlan, setNewPlan] = useState<CustomCreatePlanInput>({
-    date: weekDays[0].dateKey,
-    startAt: "09:30",
-    endAt: "11:30",
+  const [newPlan, setNewPlan] = useState<CustomCreatePlanInput>(() => ({
+    date: weekDays[0]?.dateKey ?? '',
+    startAt: '09:30',
+    endAt: '11:30',
     subjectId: 0,
-    memo: "",
-  });
+    memo: '',
+  }));
   const { tokenState } = useAuth();
   const { setError } = useError();
 
   const onChangeForm = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    if (name === "subjectId") {
-      setNewPlan(prev => ({ ...prev, subjectId: Number(value) }));
+    if (name === 'subjectId') {
+      setNewPlan((prev) => ({ ...prev, subjectId: Number(value) }));
       return;
     }
-    setNewPlan(prev => ({ ...prev, [name]: value }));
-  }
+    setNewPlan((prev) => ({ ...prev, [name]: value }));
+  };
 
   const onCreatePlan = async (e: ChangeEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (tokenState.status !== 'exsist') return;
     try {
       const data = await CreatePlan(tokenState.token, {
         startAt: `${newPlan.date}/${newPlan.startAt}`,
@@ -49,32 +73,37 @@ const PlanPage: React.FC = () => {
         subjectId: newPlan.subjectId === 0 ? null : newPlan.subjectId,
         memo: newPlan.memo,
       });
-      setPlans(prev => [...prev, data]);
+      setPlans((prev) => [...prev, data]);
+      setNewPlan((prev) => ({ ...prev, memo: '' }));
     } catch (err) {
       setError((err as Error).message);
     }
   };
 
   const onDeletePlan = async (id: number) => {
+    if (tokenState.status !== 'exsist') return;
     try {
       await DeletePlan(tokenState.token, id);
-      setPlans(prev => prev.filter(p => p.id !== id));
+      setPlans((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
       setError((err as Error).message);
     }
   };
 
   const onCompletePlan = async (id: number, isCompleted: boolean) => {
+    if (tokenState.status !== 'exsist') return;
     try {
       await CompletePlan(tokenState.token, { id, isCompleted: !isCompleted });
-      setPlans(prev => prev.map(p => p.id === id ? { ...p, isCompleted: !isCompleted } : p));
+      setPlans((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, isCompleted: !isCompleted } : p)),
+      );
     } catch (err) {
       setError((err as Error).message);
     }
   };
 
   useEffect(() => {
-    if (tokenState.status !== "exsist") return;
+    if (tokenState.status !== 'exsist') return;
 
     const fetcher = async (token: string) => {
       try {
@@ -87,8 +116,19 @@ const PlanPage: React.FC = () => {
     };
 
     fetcher(tokenState.token);
-  }, [tokenState]);
+  }, [tokenState, setError]);
 
+  const selectedDateKeyNormalized = selectedDate.dateKey.replace(/-/g, '/');
+  const selectedDayPlans = plans.filter(
+    (p) => p.startAt.substring(0, 10).replace(/-/g, '/') === selectedDateKeyNormalized,
+  );
+  const remainingCount = selectedDayPlans.filter((p) => !p.isCompleted).length;
+  const completedCount = selectedDayPlans.filter((p) => p.isCompleted).length;
+
+  const rangeStart = weekDays[0] ? formatMonthDay(weekDays[0].dateKey) : '';
+  const rangeEnd = weekDays[weekDays.length - 1]
+    ? formatMonthDay(weekDays[weekDays.length - 1].dateKey)
+    : '';
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 text-slate-900">
@@ -105,10 +145,10 @@ const PlanPage: React.FC = () => {
 
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">
           <span className="w-2 h-2 rounded-full bg-[#00FF7F]" aria-hidden="true" />
-          <span>12月15日 (火) の計画:</span>
-          <span className="font-bold text-slate-950">残り {plans.filter((p) => !p.isCompleted).length} 件</span>
+          <span>{formatJpDateLabel(selectedDate.dateKey, selectedDate.day)} の計画:</span>
+          <span className="font-bold text-slate-950">残り {remainingCount} 件</span>
           <span className="text-slate-300">/</span>
-          <span className="text-slate-500">完了 {plans.filter((p) => p.isCompleted).length} 件</span>
+          <span className="text-slate-500">完了 {completedCount} 件</span>
         </div>
       </div>
 
@@ -127,7 +167,7 @@ const PlanPage: React.FC = () => {
           </div>
 
           <form onSubmit={onCreatePlan} className="space-y-5">
-            {/* 時間帯 */}
+            {/* 日付 */}
             <div>
               <label
                 htmlFor="plan-day-select"
@@ -206,7 +246,7 @@ const PlanPage: React.FC = () => {
                       {subj.name}
                     </option>
                   ))}
-                  <option value={0} >未分類</option>
+                  <option value={0}>未分類</option>
                 </select>
               </div>
             </div>
@@ -249,8 +289,8 @@ const PlanPage: React.FC = () => {
               <CalendarDays className="w-4 h-4 text-slate-600" />
               <span>今日から1週間のスケジュール</span>
             </h3>
-            <span className="text-[11px] font-medium text-slate-400">
-              12/15 〜 12/21
+            <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+              {rangeStart} 〜 {rangeEnd}
             </span>
           </div>
 
@@ -274,8 +314,8 @@ const PlanPage: React.FC = () => {
                     }`}
                   onClick={() => setSelectedDate(item)}
                 >
-                  <span className="text-sm sm:text-base font-extrabold leading-tight tabular-nums">
-                    {item.dateKey.substring(8)}
+                  <span className="text-xs sm:text-sm font-extrabold leading-tight tabular-nums">
+                    {formatMonthDay(item.dateKey)}
                   </span>
                   <span
                     className={`text-[11px] font-semibold mt-0.5 ${isSelected ? 'text-slate-900' : 'text-slate-400'
@@ -300,7 +340,7 @@ const PlanPage: React.FC = () => {
 
           {/* スケジュールカードリスト */}
           <div className="space-y-2.5">
-            {plans.filter(p => p.startAt.substring(0, 10) === selectedDate.dateKey).map((plan) => {
+            {selectedDayPlans.map((plan) => {
               const subjectName = plan.subject?.name ?? '未分類';
               const subjectColor = plan.subject?.color ?? '#94A3B8';
 

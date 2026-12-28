@@ -1,10 +1,9 @@
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaD1 } from "@prisma/adapter-d1";
 import { PrismaClient } from "../../generated/prisma/client.js";
+import type { D1Database } from "@cloudflare/workers-types";
 
-const connectionString = `${process.env.DATABASE_URL}`;
-
-const adapter = new PrismaPg({ connectionString });
-const prisma = new PrismaClient({ adapter });
-
-export { prisma };
+export const createPrismaCliant = (db: D1Database) => {
+  const adapter = new PrismaD1(db)
+  return new PrismaClient({ adapter });
+}
 
