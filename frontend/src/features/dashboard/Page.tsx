@@ -172,7 +172,19 @@ const Dashboard: React.FC = () => {
 
   // 未完了タスクのみ抽出
   const incompletePlans = useMemo(
-    () => plans.filter((item) => !item.isCompleted),
+    () => {
+      const now = new Date(Date.now());
+      const yyyy = String(now.getFullYear()).padStart(4, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+
+      const todayStr = `${yyyy}/${mm}/${dd}`;
+      return plans.filter((item) => {
+        if (item.isCompleted) return false;
+        if (item.startAt.substring(0, 10) !== todayStr) return false;
+        return true;
+      })
+    },
     [plans],
   );
 
