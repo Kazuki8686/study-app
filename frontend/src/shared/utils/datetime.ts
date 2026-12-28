@@ -9,8 +9,11 @@ export function GetWeekDays(type: "UP" | "DOWN") {
   for (let i = 0; i < 7; i++) {
     const d = new Date(now);
     d.setDate(type === "UP" ? now.getDate() + i : now.getDate() - i);
+    const yyyy = String(d.getFullYear()).padStart(4, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
     weekDays = [...weekDays, {
-      dateKey: `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`,
+      dateKey: `${yyyy}/${mm}/${dd}`,
       day: DAYS[d.getDay()],
       isToday: i === 0,
     }]

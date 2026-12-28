@@ -74,7 +74,13 @@ const PlanPage: React.FC = () => {
         memo: newPlan.memo,
       });
       setPlans((prev) => [...prev, data]);
-      setNewPlan((prev) => ({ ...prev, memo: '' }));
+      setNewPlan({
+        date: weekDays[0]?.dateKey ?? '',
+        startAt: '09:30',
+        endAt: '11:30',
+        subjectId: 0,
+        memo: '',
+      });
     } catch (err) {
       setError((err as Error).message);
     }
