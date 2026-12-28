@@ -488,43 +488,66 @@ const Dashboard: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-xl bg-white border border-slate-200 hover:border-slate-300 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {timeRange && (
-                        <>
-                          <span className="text-xs sm:text-sm font-bold tabular-nums text-slate-800 shrink-0">
-                            {timeRange}
+                    {/* 1段目（PCは左側）：時間帯・科目バッジ・（PCはメモ）・スマホの完了ボタン */}
+                    <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3 min-w-0">
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        {timeRange && (
+                          <>
+                            <span className="text-xs sm:text-sm font-bold tabular-nums text-slate-800 shrink-0">
+                              {timeRange}
+                            </span>
+                            <span
+                              className="h-4 w-px bg-slate-200 shrink-0"
+                              aria-hidden="true"
+                            />
+                          </>
+                        )}
+
+                        {resolvedSubject && (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-slate-900 bg-slate-50 border border-slate-200 shrink-0">
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: resolvedSubject.color || '#00FF7F' }}
+                              aria-hidden="true"
+                            />
+                            <span>{resolvedSubject.name}</span>
                           </span>
-                          <span
-                            className="h-4 w-px bg-slate-200 shrink-0"
-                            aria-hidden="true"
-                          />
-                        </>
-                      )}
+                        )}
 
-                      {resolvedSubject && (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-slate-900 bg-slate-50 border border-slate-200 shrink-0">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: resolvedSubject.color || '#00FF7F' }}
-                            aria-hidden="true"
-                          />
-                          <span>{resolvedSubject.name}</span>
+                        {/* PC（sm以上）：1行目にメモ */}
+                        <span className="hidden sm:inline text-sm font-medium text-slate-800 truncate">
+                          {item.memo}
                         </span>
-                      )}
+                      </div>
 
-                      <span className="text-xs sm:text-sm font-medium text-slate-800 truncate">
-                        {item.memo}
-                      </span>
+                      {/* スマホ（sm未満）：1段目右端に完了ボタン */}
+                      <button
+                        type="button"
+                        onClick={() => handleCompletePlan(item.id)}
+                        disabled={completingPlanId === item.id}
+                        aria-label="完了にする"
+                        className="flex sm:hidden p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
                     </div>
 
+                    {/* スマホ（sm未満）：2段目にメモ */}
+                    {item.memo && (
+                      <p className="sm:hidden text-xs font-medium text-slate-700 leading-relaxed break-words">
+                        {item.memo}
+                      </p>
+                    )}
+
+                    {/* PC（sm以上）：右側完了ボタン */}
                     <button
                       type="button"
                       onClick={() => handleCompletePlan(item.id)}
                       disabled={completingPlanId === item.id}
                       aria-label="完了にする"
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+                      className="hidden sm:flex p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
                     >
                       <Check className="w-4 h-4" />
                     </button>

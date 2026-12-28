@@ -66,7 +66,7 @@ export class JwtTokenService implements TokenService {
 
       const payload = {
         iat: now,
-        exp: now + 60 * 60 * 24,
+        exp: now + 60 * 60 * 24 * 7,
       };
 
       const encodedHeader = base64UrlEncode(

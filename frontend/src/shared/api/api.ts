@@ -1,6 +1,8 @@
 import type { CreatePlanInput, CreateSubjectInput, Plan, Subject, WeeklyRecord, YearlyRecord } from "../types/types";
 
-const BASE_URL = "https://study-app.kckazu5.workers.dev";
+const BASE_URL = import.meta.env.VITE_API_URL;
+console.log(BASE_URL)
+
 type Methods = "GET" | "POST" | "PUT" | "DELETE";
 interface ErrorRes {
   message: string;

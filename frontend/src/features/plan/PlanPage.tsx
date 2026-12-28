@@ -347,43 +347,84 @@ const PlanPage: React.FC = () => {
               return (
                 <div
                   key={plan.id}
-                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border transition-colors ${plan.isCompleted
+                  className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-xl border transition-colors ${plan.isCompleted
                     ? 'bg-slate-50/70 border-slate-200/80'
                     : 'bg-white border-slate-200 hover:border-slate-300'
                     }`}
                 >
-                  {/* 左側：時間帯・科目バッジ・メモ */}
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 ${plan.isCompleted ? 'text-slate-400' : 'text-slate-800'
-                        }`}
-                    >
-                      {plan.startAt.substring(11)} - {plan.endAt.substring(11)}
-                    </span>
-
-                    <span className="h-4 w-px bg-slate-200 shrink-0" aria-hidden="true" />
-
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-slate-900 bg-slate-50 border border-slate-200 shrink-0">
+                  {/* 1段目（PCは左側）：時間帯・科目バッジ・（PCはメモ） */}
+                  <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                       <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: subjectColor }}
-                        aria-hidden="true"
-                      />
-                      <span>{subjectName}</span>
-                    </span>
+                        className={`text-xs sm:text-sm font-bold tabular-nums shrink-0 ${plan.isCompleted ? 'text-slate-400' : 'text-slate-800'
+                          }`}
+                      >
+                        {plan.startAt.substring(11)} - {plan.endAt.substring(11)}
+                      </span>
 
-                    <span
-                      className={`text-xs sm:text-sm truncate ${plan.isCompleted
+                      <span className="h-4 w-px bg-slate-200 shrink-0" aria-hidden="true" />
+
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-slate-900 bg-slate-50 border border-slate-200 shrink-0">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: subjectColor }}
+                          aria-hidden="true"
+                        />
+                        <span>{subjectName}</span>
+                      </span>
+
+                      {/* PC（sm以上）：1行目にメモ */}
+                      <span
+                        className={`hidden sm:inline text-sm truncate ${plan.isCompleted
+                          ? 'line-through text-slate-400'
+                          : 'text-slate-800 font-medium'
+                          }`}
+                      >
+                        {plan.memo}
+                      </span>
+                    </div>
+
+                    {/* スマホ（sm未満）：1段目右端に操作ボタン */}
+                    <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        aria-label={plan.isCompleted ? '未完了に戻す' : '完了にする'}
+                        title={plan.isCompleted ? '完了済み' : '完了にする'}
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-colors cursor-pointer ${plan.isCompleted
+                          ? 'bg-[#00FF7F] border-[#00FF7F] text-slate-950'
+                          : 'bg-white border-slate-300 text-transparent hover:border-slate-400'
+                          }`}
+                        onClick={() => onCompletePlan(plan.id, plan.isCompleted)}
+                      >
+                        <Check className="w-4 h-4 stroke-[2.75]" />
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="計画を捨てる"
+                        title="計画を捨てる"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors cursor-pointer"
+                        onClick={() => onDeletePlan(plan.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* スマホ（sm未満）：2段目にメモ（省略せず折り返し表示） */}
+                  {plan.memo && (
+                    <p
+                      className={`sm:hidden text-xs leading-relaxed break-words ${plan.isCompleted
                         ? 'line-through text-slate-400'
-                        : 'text-slate-800 font-medium'
+                        : 'text-slate-700 font-medium'
                         }`}
                     >
                       {plan.memo}
-                    </span>
-                  </div>
+                    </p>
+                  )}
 
-                  {/* 右側：完了チェックボタン ＋ 捨てる（削除）ボタン */}
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  {/* PC（sm以上）：右側操作ボタン */}
+                  <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       aria-label={plan.isCompleted ? '未完了に戻す' : '完了にする'}

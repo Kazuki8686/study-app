@@ -9,6 +9,7 @@ type Bindings = {
   DB: D1Database;
   JWT_KEY: string;
   PASSWORD: string;
+  FRONTEND_URL: string;
 }
 
 const createApp = (env: Bindings) => {
@@ -17,7 +18,7 @@ const createApp = (env: Bindings) => {
   const container = createContainer(env);
 
   app.use(cors({
-    origin: "https://kazuki8686.github.io",
+    origin: (_origin, c) => c.env.FRONTEND_URL,
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Authorization", "Content-Type"],
     exposeHeaders: ["Content-Length"],
