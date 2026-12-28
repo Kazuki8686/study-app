@@ -16,6 +16,9 @@ export class LoginUsecase {
     await this.passwordService.Compare(password, this.hashedPassword);
 
     const token = await this.tokenService.Sign();
+
+    this.cleanUp();
+
     return token;
   }
 
