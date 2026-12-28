@@ -26,5 +26,6 @@ dist-ssr
 
 .dev.vars
 .env
+.wrangler/
 
 /src/generated/prisma
