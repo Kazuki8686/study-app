@@ -3,7 +3,7 @@ import { DomainError } from "@/domain/shared/ErrorValue.js";
 
 const encoder = new TextEncoder();
 
-const ITERATIONS = 600_000;
+const ITERATIONS = 100_000;
 const SALT_LENGTH = 16;
 const KEY_LENGTH = 256;
 
@@ -117,7 +117,8 @@ export class Pbkdf2PasswordService implements PasswordService {
       if (diff !== 0) {
         throw new Error("Password mismatch");
       }
-    } catch {
+    } catch (err) {
+      console.log(err)
       throw new DomainError(
         "UNAUTHORIZED",
         "パスワードが一致しません",
