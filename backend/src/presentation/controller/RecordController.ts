@@ -13,12 +13,18 @@ export class RecordController {
 
   getWeeklyRecordsHandler: Handler = async (_req, res) => {
     const data = await this.getWeeklyRecordsUsecase.exec();
-    return res.status(200).json(data.map(d => toWeeklyRecordDto(d)));
+    return res.status(200).json(data.map(d => ({
+      date: d.date.ToJstString(),
+      records: d.records.map(r => toWeeklyRecordDto(r)),
+    })));
   };
 
   getYearlyRecordsHandler: Handler = async (_req, res) => {
     const data = await this.getYearlyRecordsUsecase.exec();
-    return res.status(200).json(data.map(d => toYearlyRecordDto(d)));
+    return res.status(200).json(data.map(d => ({
+      month: d.month.ToJstString(),
+      records: d.records.map(r => toYearlyRecordDto(r)),
+    })));
   };
 
   addRecordHandler: Handler = async (req, res) => {

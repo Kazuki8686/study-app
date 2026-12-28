@@ -35,3 +35,29 @@ export interface WeekDay {
   day: string;
   isToday: boolean;
 }
+
+export interface WeeklyRecord {
+  date: string;
+  records: {
+    id: number;
+    subjectId: number;
+    date: string;
+    minutes: number;
+    createdAt: string;
+    updatedAt: string;
+    subject: Subject;
+  }[]
+}
+
+export interface YearlyRecord {
+  month: string;
+  records: {
+    id: number;
+    subjectId: number;
+    month: string;
+    minutes: number;
+    createdAt: string;
+    updatedAt: string;
+    subject: Subject;
+  }[]
+}

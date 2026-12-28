@@ -1,4 +1,4 @@
-import type { CreatePlanInput, CreateSubjectInput, Plan, Subject } from "../types/types";
+import type { CreatePlanInput, CreateSubjectInput, Plan, Subject, WeeklyRecord, YearlyRecord } from "../types/types";
 
 const BASE_URL = "http://localhost:8000";
 type Methods = "GET" | "POST" | "PUT" | "DELETE";
@@ -61,4 +61,18 @@ export async function DeletePlan(token: string, id: number): Promise<void> {
 
 export async function CompletePlan(token: string, data: { id: number; isCompleted: boolean }): Promise<void> {
   await apiHandler("PUT", "/plan/complete", { token, body: data });
+}
+
+export async function GetWeeklyRecords(token: string): Promise<WeeklyRecord[]> {
+  const data = await apiHandler<WeeklyRecord[]>("GET", "/record/week", { token });
+  return data;
+}
+
+export async function GetYearlyRecords(token: string): Promise<YearlyRecord[]> {
+  const data = await apiHandler<YearlyRecord[]>("GET", "/record/year", { token });
+  return data;
+}
+
+export async function CreateRecord(token: string, data: { subjectId: number, deltaMin: number }) {
+  await apiHandler("POST", "/record", { token, body: data });
 }
