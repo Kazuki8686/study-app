@@ -2,6 +2,7 @@ import type { TokenService } from "@/application/auth/TokenService.js";
 import { DomainError } from "@/domain/shared/ErrorValue.js";
 
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 const base64UrlEncode = (data: Uint8Array): string => {
   let binary = "";
@@ -15,13 +16,21 @@ const base64UrlEncode = (data: Uint8Array): string => {
     .replace(/=+$/, "");
 };
 
-const base64UrlDecode = (value: string): Uint8Array => {
-  const base64 = value
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
+const base64UrlDecode = (value: string): Uint8Array<ArrayBuffer> => {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.padEnd(
+    normalized.length + ((4 - (normalized.length % 4)) % 4),
+    "=",
+  );
 
-  const binary = atob(base64);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const binary = atob(padded);
+  const bytes = new Uint8Array(new ArrayBuffer(binary.length));
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes;
 };
 
 export class JwtTokenService implements TokenService {
@@ -30,6 +39,10 @@ export class JwtTokenService implements TokenService {
   ) { }
 
   private async getKey(): Promise<CryptoKey> {
+    if (!this.jwt_key) {
+      throw new Error("JWT secret is missing");
+    }
+
     return crypto.subtle.importKey(
       "raw",
       encoder.encode(this.jwt_key),
@@ -75,7 +88,8 @@ export class JwtTokenService implements TokenService {
       );
 
       return `${unsignedToken}.${base64UrlEncode(new Uint8Array(signature))}`;
-    } catch {
+    } catch (err) {
+      console.error("JWT sign failed:", err);
       throw new DomainError(
         "INTERNAL_ERROR",
         "トークン生成に失敗しました",
@@ -93,8 +107,12 @@ export class JwtTokenService implements TokenService {
 
       const [headerPart, payloadPart, signaturePart] = parts;
 
+      if (!headerPart || !payloadPart || !signaturePart) {
+        throw new Error("Invalid token");
+      }
+
       const header = JSON.parse(
-        new TextDecoder().decode(base64UrlDecode(headerPart)),
+        decoder.decode(base64UrlDecode(headerPart)),
       );
 
       if (header.alg !== "HS256" || header.typ !== "JWT") {
@@ -115,7 +133,7 @@ export class JwtTokenService implements TokenService {
       }
 
       const payload = JSON.parse(
-        new TextDecoder().decode(base64UrlDecode(payloadPart)),
+        decoder.decode(base64UrlDecode(payloadPart)),
       );
 
       if (
@@ -124,7 +142,8 @@ export class JwtTokenService implements TokenService {
       ) {
         throw new Error("Token expired");
       }
-    } catch {
+    } catch (err) {
+      console.error("JWT verify failed:", err);
       throw new DomainError(
         "UNAUTHORIZED",
         "認証に失敗しました",
