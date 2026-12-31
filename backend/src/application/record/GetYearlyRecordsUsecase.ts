@@ -1,5 +1,5 @@
 import { DateTimeValue } from "@/domain/shared/DateTimeValue.js";
-import type { YearlyRecord } from "@/domain/yearlyRecord/YearlyRecord.js";
+import { YearlyRecord } from "@/domain/yearlyRecord/YearlyRecord.js";
 import type { YearlyRecordRepository } from "@/domain/yearlyRecord/YearlyRecordRepository.js";
 
 interface Records {
@@ -15,19 +15,19 @@ export class GetYearlyRecordsUsecase {
   async exec(): Promise<Records[]> {
     const records = await this.yearlyRecordRepository.findAll();
 
-    const now = Date.now();
+    const end = new DateTimeValue(new Date(Date.now())).year
+
+    let year = records[0]?.month.year ?? end;
     let arr: Records[] = [];
-    let idx = 0;
 
-    while (idx < 12) {
-      const date = new Date(now);
-      date.setUTCMonth(idx);
-      const month = new DateTimeValue(date).toMonth();
-
-      const data = records.filter(r => r.month.compare(month) === 0);
-      arr[idx] = { month, records: data };
-
-      idx++;
+    while (year <= end) {
+      for (let i = 0; i < 12; i++) {
+        const date = new Date(Date.UTC(year, i, 1));
+        const datetime = new DateTimeValue(date).toMonth()
+        const r = records.filter(r => r.month.compare(datetime) === 0);
+        arr = [...arr, { month: datetime, records: r }];
+      }
+      year++;
     }
 
     return arr;
